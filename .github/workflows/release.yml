@@ -1,0 +1,22 @@
+name: Publish signed APK
+on:
+  push:
+    branches: [main]
+    paths: [version.txt]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - run: |
+          sha256sum --check SplitWork.sha256
+          read -r code version < version.txt
+          [[ "$code" =~ ^[1-9][0-9]*$ ]]
+          gh release create "build-$code" SplitWork.apk --title "SplitWork $version" --notes "Установите SplitWork.apk поверх предыдущей версии." --target "$GITHUB_SHA"
+        env:
+          GH_TOKEN: ${{ github.token }}
